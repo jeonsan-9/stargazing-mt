@@ -497,7 +497,7 @@ export class Diorama {
       el.type = "button";
       el.dataset.site = s.id;
       el.setAttribute("aria-controls", this.overlay.dataset.controls || "site-detail");
-      el.className = "pin" + (s.primary ? " primary" : "") + (s.selected ? " selected" : "");
+      el.className = "pin" + (s.primary ? " primary" : "") + (s.campus ? " campus" : "") + (s.selected ? " selected" : "");
       const badge = document.createElement("b");
       badge.textContent = s.score ?? "✦";
       badge.style.setProperty("--c", scoreHex(s.score));
@@ -572,7 +572,7 @@ export class Diorama {
         const ph = m.el.offsetHeight;
         // 전국이 한눈에 보일 땐 MT 장소와 고른 곳만 이름표를 달고, 나머지는 제자리에 점수 색 점으로만
         // (31곳 모두 이름표와 이음선을 달면 휴대폰에선 지도가 가려짐)
-        if (overview && !m.s.primary && !m.s.selected) {
+        if (overview && !m.s.primary && !m.s.campus && !m.s.selected) {
           m.stem.hidden = true;
           m.el.style.transform = `translate(${x - pw / 2}px, ${y - ph / 2}px)`;
           continue;

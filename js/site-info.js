@@ -2,6 +2,7 @@
 const siteNotes = {
   bohyeon_obs: ["연구용 천문대입니다. 정상 진입로의 야간 차량 접근과 방문객센터 개방 여부를 출발 전에 확인하세요.", "한국천문연구원", "https://www.kasi.re.kr/boao/pageView/174"],
   bohyeon_sci: ["야간 관측은 회차별로 운영합니다. 예약한 회차에 구름이 많으면 관측이 설명으로 바뀔 수 있습니다.", "영천시", "https://www.yc.go.kr/starsm/contents.do?mId=1303000000"],
+  kmu: ["MT 출발지이자 교내 관측 장소입니다. 대구 도심 불빛 때문에 은하수와 흐린 성운·은하는 어렵고, 달·행성·밝은 별과 장비 연습에 알맞습니다. 점수는 구름·달·습도만 반영하고 광공해는 빼고 계산합니다.", "계명대학교", "https://www.kmu.ac.kr/"],
   uiseong: ["공원 데크에 달 조형물이 있습니다. 낮은 고도의 천체를 촬영할 때는 조형물과 파고라 위치를 살펴보세요.", "한국관광공사", "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4c8bf92a-0c72-4706-b6bb-7a6ccdc751e2"],
   gajisan: ["핀은 가지산 정상입니다. 석남터널 쪽에서 출발해도 정상까지 장비를 메고 걸어야 합니다.", "울산광역시", "https://www.ulsan.go.kr/tour/korean/contents.do?mId=001002003001000000"],
   yeongyang: ["별생태체험관과 반딧불이천문대는 운영시간이 다릅니다. 야간 관측은 천문대 회차를 확인하세요.", "생태관광", "https://www.ecotour.go.kr/front/board/area/detail/1197"],
