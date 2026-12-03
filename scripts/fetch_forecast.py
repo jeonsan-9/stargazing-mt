@@ -51,8 +51,6 @@ def load_js_config():
     src = (ROOT / "js" / "sites.js").read_text(encoding="utf-8")
     sites = []
     for m in re.finditer(r"\{\s*id:\s*\"([^\"]+)\".*?lat:\s*([\d.]+),\s*lon:\s*([\d.]+)", src):
-        if m.group(1) == "kmu":
-            continue
         sites.append({"id": m.group(1), "lat": float(m.group(2)), "lon": float(m.group(3))})
     g = {}
     for key in ("south", "north", "west", "east", "step"):

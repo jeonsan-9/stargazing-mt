@@ -1,5 +1,5 @@
 /* global maplibregl, deck, SunCalc */
-import { SITES, DEPARTURE } from "./sites.js";
+import { SITES } from "./sites.js";
 import { renderSiteInfo } from "./site-info.js";
 import { MODELS, GRID_MODELS, modelLabel } from "./models.js";
 import { loadForecast } from "./data.js";
@@ -95,7 +95,7 @@ async function loadDiorama() {
     const { Diorama } = await import("./diorama/scene.js?v=20261123a");
     const pins = $("pins");
     diorama = await new Diorama($("scene"), pins, $("moon")).load("models/korea.glb?v=20261122s");
-    diorama.calibrateWith([...SITES, DEPARTURE]);
+    diorama.calibrateWith(SITES);
     diorama.setCityLights($("city-view").checked);
     pins.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-site]");
@@ -504,7 +504,7 @@ function siteZ(r) {
 
 function renderLayers() {
   if (!state.data) return;
-  const visible = state.results.filter((r) => state.showExtra || r.site.primary);
+  const visible = state.results.filter((r) => state.showExtra || r.site.primary || r.site.campus);
   if (!map) {
     if (!diorama) return;
     const time = currentTime();
@@ -570,7 +570,7 @@ function renderLayers() {
         data: visible,
         pickable: true,
         getPosition: (r) => [r.site.lon, r.site.lat, z(r)],
-        getRadius: (r) => (r.site.primary ? 1800 : 1300),
+        getRadius: (r) => (r.site.primary || r.site.campus ? 1800 : 1300),
         radiusMinPixels: 8,
         getFillColor: (r) => scoreColor(r.score, 255),
         getLineColor: [255, 246, 226, 255],
@@ -607,36 +607,18 @@ function renderLayers() {
   );
 
   layers.push(
-    new deck.ScatterplotLayer({
-      id: "departure",
-      data: [DEPARTURE],
-      getPosition: (d) => [d.lon, d.lat, state.is3D ? 40 * EXAG : 0],
-      getRadius: 1500,
-      radiusMinPixels: 5,
-      getFillColor: [88, 166, 255, 255],
-      getLineColor: [255, 255, 255, 255],
-      stroked: true,
-      lineWidthMinPixels: 2,
-      updateTriggers: { getPosition: [state.is3D] },
-    })
-  );
-
-  layers.push(
     new deck.TextLayer({
       id: "labels",
-      data: [...visible, { site: DEPARTURE, score: null, departure: true }],
+      data: visible,
       characterSet: "auto",
       fontFamily: '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif',
-      getPosition: (r) =>
-        r.departure
-          ? [r.site.lon, r.site.lat, state.is3D ? 40 * EXAG : 0]
-          : [r.site.lon, r.site.lat, siteZ(r) + (state.is3D ? (GLADE ? 120 * EXAG : 300 + (r.score ?? 0) * 60) : 0)],
-      getText: (r) => (r.departure ? "출발 · 계명대" : `${r.site.name} ${r.score ?? "-"}`),
-      getSize: (r) => (r.site.primary || r.departure ? 14 : 12),
+      getPosition: (r) => [r.site.lon, r.site.lat, siteZ(r) + (state.is3D ? (GLADE ? 120 * EXAG : 300 + (r.score ?? 0) * 60) : 0)],
+      getText: (r) => (r.site.campus ? `계명대 · 출발 ${r.score ?? "-"}` : `${r.site.name} ${r.score ?? "-"}`),
+      getSize: (r) => (r.site.primary || r.site.campus ? 14 : 12),
       getColor: (r) =>
         GLADE
-          ? r.departure ? [90, 80, 140, 255] : [62, 52, 96, 255]
-          : r.departure ? [150, 200, 255, 255] : r.site.primary ? [255, 255, 255, 255] : [200, 205, 215, 230],
+          ? r.site.campus ? [90, 80, 140, 255] : [62, 52, 96, 255]
+          : r.site.campus ? [150, 200, 255, 255] : r.site.primary ? [255, 255, 255, 255] : [200, 205, 215, 230],
       // 가까이 붙은 보현산 두 곳 이름이 겹치지 않게 하나는 아래로
       getPixelOffset: (r) => (r.site.id === "bohyeon_sci" ? [0, GLADE ? 22 : 14] : [0, GLADE ? -22 : -14]),
       background: true,
@@ -812,17 +794,20 @@ function renderLayerSelect() {
 function renderList() {
   const list = $("list");
   list.innerHTML = "";
+  // 묶음 순서: 영천 MT 장소 → 우리 학교 → 전국
+  const group = (site) => (site.primary ? 0 : site.campus ? 1 : 2);
+  const GROUP_LABEL = ["영천 · 동아리 MT 장소", "우리 학교 · 교내 관측", "전국 관측지"];
   const rows = state.results
-    .filter((r) => state.showExtra || r.site.primary)
-    .sort((a, b) => (b.site.primary - a.site.primary) || ((b.score ?? -1) - (a.score ?? -1)));
-  let lastPrimary = null;
+    .filter((r) => state.showExtra || r.site.primary || r.site.campus)
+    .sort((a, b) => (group(a.site) - group(b.site)) || ((b.score ?? -1) - (a.score ?? -1)));
+  let lastGroup = null;
   for (const r of rows) {
-    if (r.site.primary !== lastPrimary) {
+    if (group(r.site) !== lastGroup) {
       const h = document.createElement("div");
       h.className = "group";
-      h.textContent = r.site.primary ? "영천 · 동아리 MT 장소" : "전국 관측지";
+      h.textContent = GROUP_LABEL[group(r.site)];
       list.appendChild(h);
-      lastPrimary = r.site.primary;
+      lastGroup = group(r.site);
     }
     const el = document.createElement("button");
     el.className = "site" + (state.selected === r.site.id ? " active" : "");

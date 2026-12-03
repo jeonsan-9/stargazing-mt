@@ -99,7 +99,7 @@
     import { Diorama } from "./js/diorama/scene.js?v=20261123a";
     import { cityLightsEnabled, rememberCityLights } from "./js/city-lights.js";
     import { loadForecast } from "./js/data.js";
-    import { SITES, DEPARTURE } from "./js/sites.js";
+    import { SITES } from "./js/sites.js";
     import { renderSiteInfo } from "./js/site-info.js";
     import { GRID_MODELS } from "./js/models.js";
     import { addDays, parseLocal, scoreHour, scoreNight, ymd } from "./js/score.js";
@@ -109,7 +109,7 @@
     const q = new URLSearchParams(location.search);
     const model = q.get("model") || "models/korea.glb?v=20261122s";
     const d = await new Diorama(document.getElementById("scene"), document.getElementById("pins"), document.getElementById("moon")).load(model);
-    d.calibrateWith([...SITES, DEPARTURE]);
+    d.calibrateWith(SITES);
     const slider = document.getElementById("slider");
     const datePicker = document.getElementById("forecastDay");
     const note = document.getElementById("note");
